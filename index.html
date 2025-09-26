@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Theme Customizer</title>
+  <style>
+    body {
+      background: #f0f5fa;
+      color: #222;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      transition: background 0.3s, color 0.3s;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dark-mode {
+      background: #222831;
+      color: #f8fafc;
+    }
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(40,40,80,0.11);
+      padding: 44px 30px;
+      text-align: center;
+      max-width: 400px;
+    }
+    .theme-btn {
+      font-size: 1.2em;
+      background: #667eea;
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-bottom: 25px;
+      transition: background 0.3s;
+    }
+    .theme-btn:hover {
+      background: #554bb7;
+    }
+    .font-btns {
+      margin: 8px 0 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .font-btn {
+      border: none;
+      background: #e4eafb;
+      padding: 6px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1em;
+    }
+    .reset {
+      background: #d1495b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 22px;
+      font-size: 1em;
+      cursor: pointer;
+      margin-top: 17px;
+      transition: background 0.2s;
+    }
+    .reset:hover { background: #a61c2b; }
+    body.dark-mode .container { background: #333a50; color: #e4eafb; }
+    body.dark-mode .font-btn { background: #404867; color: #e4eafb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Theme Customizer</h2>
+    <button id="toggle-theme" class="theme-btn">🌙 Dark Mode</button>
+    <div class="font-btns">
+      <button class="font-btn" id="font-small">A-</button>
+      <button class="font-btn" id="font-normal">A</button>
+      <button class="font-btn" id="font-large">A+</button>
+    </div>
+    <p>Try switching theme and font size.<br>Font size preview only for this session.</p>
+    <h3 class="preview">Preview Text</h3>
+    <button class="reset" id="reset">Reset</button>
+  </div>
+  <script>
+    const themeBtn = document.getElementById('toggle-theme');
+    const resetBtn = document.getElementById('reset');
+    const fontBtns = document.querySelectorAll('.font-btn');
+    const previewEls = document.querySelectorAll('h2, h3.preview, p');
+    const body = document.querySelector('body');
+    // Apply theme from LocalStorage
+    function setTheme(t) {
+      body.classList.toggle('dark-mode', t === 'dark');
+      themeBtn.textContent = (t === 'dark') ? '☀️ Light Mode' : '🌙 Dark Mode';
+      localStorage.setItem('siteTheme', t);
+      previewEls.forEach(el => el.style.color = (t === 'dark') ? '#e4eafb':'#222');
+    }
+    // Toggle theme
+    themeBtn.onclick = () => {
+      setTheme(body.classList.contains('dark-mode') ? 'light':'dark');
+    };
+    // On startup, restore theme
+    setTheme(localStorage.getItem('siteTheme') || 'light');
+    // Font size preview via SessionStorage
+    function setFontSize(s) {
+      sessionStorage.setItem('fontSz', s);
+      previewEls.forEach(el => el.style.fontSize = s+'px');
+    }
+    fontBtns[0].onclick = ()=> setFontSize(16);
+    fontBtns[1].onclick = ()=> setFontSize(20);
+    fontBtns[2].onclick = ()=> setFontSize(26);
+    // Startup: restore font size
+    let sz = sessionStorage.getItem('fontSz');
+    if(sz) setFontSize(sz); else setFontSize(20);
+    // Reset button
+    resetBtn.onclick = () => {
+      localStorage.removeItem('siteTheme');
+      sessionStorage.removeItem('fontSz');
+      setTheme('light');
+      setFontSize(20);
+    };
+  </script>
+</body>
+</html>
